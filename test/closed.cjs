@@ -1,0 +1,9 @@
+// 用正式版的封闭面板（不开测试后门），靠坐标点：搜索框里打大写 N 不能切视频
+const A = require('node:assert/strict'), mock = require('./mock.cjs'), H = require('./h.cjs');
+(async () => { const M = await mock(), h = await H({ port: M.port, closed: 1 }), p = await h.ctx.newPage(), { width: W, height: T } = p.viewportSize(); await h.setQ([1, 2].map((i) => ({ id: M.id(i), t: 't' + i, c: '', d: 8, u: '' }))); await p.goto('https://www.bilibili.com/video/' + M.id(0)); await h.until(() => h.hist(M.id(0)), 9000);
+  A.equal(await p.evaluate(() => document.querySelector('bq-root').shadowRoot), null); await p.mouse.click(W - 38, T - 238); await p.waitForTimeout(400); const y = await h.until(async () => T - 24 - 200, 1); await p.screenshot({ path: (process.env.SHOTS || h.tmp) + '/closed.png' });
+  // 面板贴右下 384 宽：找到「看过」标签和搜索框（从面板顶边往下数）
+  const top = await p.evaluate(([x, h]) => { for (let y = 0; y < h; y++) if (document.elementFromPoint(x, y)?.tagName === 'BQ-ROOT') return y; }, [W - 200, T]); await p.mouse.click(W - 400 + 130, top + 24); await p.waitForTimeout(400); const top2 = await p.evaluate(([x, h]) => { for (let y = 0; y < h; y++) if (document.elementFromPoint(x, y)?.tagName === 'BQ-ROOT') return y; }, [W - 200, T]);
+  await p.mouse.click(W - 200, top2 + 48 + 28); await p.keyboard.press('Shift+N'); await p.keyboard.type('ick'); await p.waitForTimeout(900); await p.screenshot({ path: (process.env.SHOTS || h.tmp) + '/closed.png' }); A.equal((await h.q()).length, 2, '列表不能少'); A.ok(p.url().includes(M.id(0)), '视频不能换');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(200); await p.mouse.click(300, 700); await p.keyboard.press('Shift+N'); await h.until(() => p.url().includes(M.id(1)), 6000, '离开搜索框后快捷键照常'); console.log('✔ 封闭面板：搜索框里 Shift+N 只打字'); await h.close(); M.close(); process.exit(0);
+})().catch((e) => { console.log('✖ 封闭面板', e.message.split('\n')[0]); process.exit(1); });

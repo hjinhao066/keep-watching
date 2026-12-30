@@ -1,0 +1,8 @@
+// 真站各页面的封面覆盖率（只读，各开一次）
+const H = require('./h.cjs'), out = process.env.SHOTS;
+(async () => { const h = await H({ real: 1 }); await Promise.all([['搜索', 'https://search.bilibili.com/all?keyword=iPad%20mini'], ['热门', 'https://www.bilibili.com/v/popular/all'], ['UP主页', 'https://space.bilibili.com/946974'], ['视频页', 'https://www.bilibili.com/zh-Hans/video/BV1JU2wz3Exb/']].map(async ([n, u], i) => {
+  const p = await h.ctx.newPage(); await p.goto(u, { waitUntil: 'domcontentloaded' }); await h.until(() => p.locator('.bq-add').count().then((c) => c >= 4), 15000, n).catch((e) => console.log(e.message)); await p.waitForTimeout(1500);
+  const r = await p.evaluate(() => { const re = /\/video\/(BV\w{10}|av\d+)/, a = [...document.querySelectorAll('a[href]')].filter((a) => re.test(a.href) && a.querySelector('img,picture') && a.querySelector('img,picture').getBoundingClientRect().width >= 90); return { 封面: a.length, 按钮: document.querySelectorAll('.bq-add').length }; });
+  const b = p.locator('.bq-add').first(); await b.evaluate((e) => e.scrollIntoView({ block: 'center' })); const box = await b.boundingBox(); await p.mouse.move(box.x - 20, box.y - 5); await p.waitForTimeout(400); const op = await b.evaluate((e) => getComputedStyle(e).opacity); const top = await b.evaluate((e) => { const r = e.getBoundingClientRect(); return document.elementFromPoint(r.x + 17, r.y + 17) === e; }); const n0 = (await h.q()).length; await b.click(); await p.waitForTimeout(500);
+  console.log(n, JSON.stringify(r), '悬停可见', op, '点得到', top); await p.screenshot({ path: `${out}/p${i}.png` });
+})); console.log(JSON.stringify((await h.q()).map((x) => [x.t.slice(0, 16), x.d, x.u, !!x.c]))); await h.close(); })().catch((e) => { console.log('ERR', e.message); process.exit(1); });

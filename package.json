@@ -1,0 +1,16 @@
+{
+  "name": "keep-watching",
+  "version": "1.4.0",
+  "description": "Click-to-queue and autoplay-next for Bilibili and YouTube. Chrome extension.",
+  "scripts": {
+    "test": "node --test test/*.test.cjs"
+  },
+  "keywords": [],
+  "author": "Jinhao Hu",
+  "license": "MIT",
+  "type": "commonjs",
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
+  },
+  "private": true
+}

@@ -1,0 +1,11 @@
+.bq-add{position:absolute!important;right:8px!important;bottom:34px!important;left:auto!important;top:auto!important;z-index:60!important;box-sizing:border-box!important;width:34px!important;height:34px!important;margin:0!important;padding:0!important;border-radius:50%!important;display:grid!important;place-items:center!important;background:rgba(0,0,0,.72)!important;color:#fff!important;cursor:pointer!important;opacity:0;transform:translateY(4px);transition:opacity .14s,transform .14s,background-color .14s;font:700 15px/1 -apple-system,"PingFang SC",sans-serif!important;font-variant-numeric:tabular-nums!important;user-select:none!important;-webkit-user-select:none!important;pointer-events:auto!important;box-shadow:0 1px 6px rgba(0,0,0,.35)!important}
+.bq-add::after{content:"";position:absolute;inset:-5px;border-radius:50%}
+.bq-add svg{width:18px!important;height:18px!important;display:block!important;fill:none!important;stroke:currentColor!important;stroke-width:2!important;stroke-linecap:round!important;stroke-linejoin:round!important;pointer-events:none!important}
+[data-bq]:hover>.bq-add,.bq-add:focus-visible,.bq-add.bq-on{opacity:1;transform:none}
+.bq-add.bq-on{background:#fb7299!important;color:#1a060d!important}
+.bq-add:focus-visible{outline:2px solid #fff!important;outline-offset:2px!important}
+.bq-add:active{transform:scale(.9)}
+@media (hover:hover){.bq-add:not(.bq-on):hover{background:#fb7299!important;color:#1a060d!important}}
+@media (hover:none){.bq-add{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.bq-add{transition:none}}
+.bpx-player-container[data-bq-holding] .bpx-player-loading-panel{visibility:hidden!important}
