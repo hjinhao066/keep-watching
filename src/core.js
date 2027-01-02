@@ -1,5 +1,7 @@
 // 纯函数：后台、页面脚本、测试共用。不碰 DOM 和 chrome.*
 (() => {
+  // 界面字走 i18n.js 的 BQ.t；没装它的地方（单测）就是中文原文填上数
+  const t = (s, v) => (globalThis.BQ?.t ? globalThis.BQ.t(s, v) : s.replace(/#[^#]*$/, '').replace(/\{(\w+)\}/g, (m, k) => v?.[k] ?? m));
   const T = 'FcwAPNKTMug3GV5Lj7EJnHpWsx4tb8haYeviqBz6rkCy12mUSDQX9RdoZf';
   const XOR = 23442827791579n, MASK = 2251799813685247n, MAX = 1n << 51n, B = 58n;
 
@@ -47,13 +49,13 @@
     let s = 0, miss = false; for (const x of items) x.d > 0 ? s += x.d : miss = true;
     if (!s) return '';
     const m = Math.max(1, Math.floor(s / 60)), h = Math.floor(m / 60);
-    return (h ? `${h}小时${m % 60 ? (m % 60) + '分' : ''}` : `${m}分钟`) + (miss ? '+' : '');
+    return (!h ? t('{m}分钟', { m }) : m % 60 ? t('{h}小时{m}分', { h, m: m % 60 }) : t('{h}小时', { h })) + (miss ? '+' : '');
   };
   const dayLabel = (ts, now = Date.now()) => {
     const a = new Date(ts), b = new Date(now), d0 = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
     const n = Math.round((d0(b) - d0(a)) / 864e5);
-    if (n <= 0) return '今天'; if (n === 1) return '昨天';
-    return (a.getFullYear() !== b.getFullYear() ? a.getFullYear() + '年' : '') + `${a.getMonth() + 1}月${a.getDate()}日`;
+    if (n <= 0) return t('今天'); if (n === 1) return t('昨天');
+    const v = { y: a.getFullYear(), m: a.getMonth() + 1, d: a.getDate() }; return v.y !== b.getFullYear() ? t('{y}年{m}月{d}日', v) : t('{m}月{d}日', v);
   };
 
   const cleanTitle = (t) => String(t || '').replace(/[_-]哔哩哔哩.*$/, '').replace(/\s+/g, ' ').trim().slice(0, 200);
@@ -92,13 +94,36 @@
     if (!h || h.done || h.x || h.hid || !(h.pd > 0) || !(h.s > 0) || now - h.at > 30 * 864e5) return false; const p = h.p || 1, more = p < (h.n || 1);
     return (more || h.pd - h.s > Math.max(20, h.pd * 0.04)) && (p > 1 || h.s >= 45 || (h.s >= 15 && h.s >= h.pd * 0.25));
   };
+  // 只剩片尾了：不算没看完，走开、跳过都当看完
+  const near = (h) => !!h && h.pd > 0 && (h.p || 1) >= (h.n || 1) && h.s >= h.pd * 0.75 && h.pd - h.s <= Math.max(20, h.pd * 0.04);
+  // 「没看完」怎么排：刚看的在前；按「下一个」跳过去的（sk＝几点跳的）往后放，不然两条之间来回倒
+  const halves = (hs, no) => hs.filter((x) => !no.has(x.id) && half(x)).sort((a, b) => (a.sk || 0) - (b.sk || 0) || b.at - a.at);
+  // 正在放的那条不离开列表，只挂个记号 on：{标签页编号: 几点开始放的}，看完才拿掉。rest：眼下排着的；hold：挂上
+  const rest = (q) => q.filter((x) => !x.on);
+  const hold = (q, id, tab, now = Date.now()) => (q.some((x) => x.id === id && !x.on?.[tab]) ? q.map((x) => (x.id === id ? { ...x, on: { ...x.on, [tab]: now } } : x)) : q);
+  // 「想再看一遍」的记号 re 什么时候清：tab 不给就是这就要放它了，给了就是那个标签页在放 id，别的条目不用再防它
+  const again = (q, id, tab) => (q.some((x) => x.re && (tab ? x.id !== id && x.re.includes(tab) : x.id === id)) ? q.map((x) => { if (!x.re || (tab ? x.id === id : x.id !== id)) return x; const { re, ...it } = x, l = tab ? re.filter((t) => t !== tab) : []; return l.length ? { ...it, re: l } : it; }) : q);
+  // 摘记号。left(x, 标签页)：这个标签页不放它了。别的标签页还在放就只有一份、不动；都走了才算离开：这回看完的拿掉，看了一截的回最前面，没看几眼的留在原处。hs：编号 → 看过的记录。没变就还回原来那份
+  const loose = (q, left, hs = {}) => {
+    const front = []; let n = 0; const out = q.flatMap((x) => {
+      if (!x.on) return [x]; const es = Object.entries(x.on), stay = es.filter(([t]) => !left(x, +t)); if (es.length && stay.length === es.length) return [x]; n++; if (stay.length) return [{ ...x, on: Object.fromEntries(stay) }];
+      const { on: _o, ...it } = x, h = hs[x.id], now = h?.at >= Math.min(...es.map((e) => e[1])); if (now && (h.done || near(h))) return []; if (now && half({ ...h, hid: 0 })) { front.push([h.at, it]); return []; } return [it];
+    }); return n ? [...front.sort((a, b) => b[0] - a[0]).map((x) => x[1]), ...out] : q;
+  };
   // 看到百分之几。多 P 只知道当前这一 P 的长度，按 P 数估
   const frac = (h) => { if (!(h?.pd > 0) || h.done) return 0; const f = Math.min(1, Math.max(0, h.s / h.pd)); return h.n > 1 ? ((h.p || 1) - 1 + f) / h.n : f; };
   // 还剩多少秒没看
   const left = (x, h) => { const d = x.d || h?.d || 0; if (!d) return 0; const r = resumeAt(h); return !r.s && r.p === 1 ? d : Math.max(1, h.n > 1 ? d * (1 - frac(h)) : d - r.s); };
-  const fmtLeft = (s) => (s < 59.5 ? `${Math.max(1, Math.round(s))} 秒` : (s = Math.round(s / 60)) < 60 ? `${s} 分钟` : `${Math.floor(s / 60)} 小时${s % 60 ? ` ${s % 60} 分` : ''}`);
-  const clock = (ts, now = Date.now()) => { const d = new Date(ts), same = d.toDateString() === new Date(now).toDateString(); return `${same ? '' : '明天 '}${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  const fmtLeft = (s) => (s < 59.5 ? t('{n} 秒', { n: Math.max(1, Math.round(s)) }) : (s = Math.round(s / 60)) < 60 ? t('{n} 分钟', { n: s }) : s % 60 ? t('{h} 小时 {m} 分', { h: Math.floor(s / 60), m: s % 60 }) : t('{h} 小时', { h: s / 60 }));
+  const clock = (ts, now = Date.now()) => { const d = new Date(ts), at = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; return d.toDateString() === new Date(now).toDateString() ? at : t('明天 {t}', { t: at }); };
 
-  const api = { half, frac, left, fmtLeft, clock, bv2av, av2bv, parseUrl, videoUrl, parseDur, fmtDur, fmtTotal, dayLabel, cleanTitle, cleanCover, cleanItem, add, move, resumeAt };
+  // ---- 存储（L 由外面给）----
+  // 只要某一类记录，别把整个存储搬过来：先只问键名，再取要的。Chrome 130 以前没有 getKeys，照旧全取
+  const pull = async (L, ok) => { if (L.getKeys) return { ks: (await L.getKeys()).filter(ok) }; const o = await L.get(null); return { ks: Object.keys(o).filter(ok), o }; };
+  const names = async (L, ok = () => true) => (await pull(L, ok)).ks, some = async (L, ok) => { const { ks, o } = await pull(L, ok); return o ? Object.fromEntries(ks.map((k) => [k, o[k]])) : ks.length ? L.get(ks) : {}; };
+  // 一类记录只留最近的 max 条。没超就不读内容；坏掉的（不是对象、没有时间）当最旧的，别让它卡住清理。all：键名已经有了；before：删之前说一声
+  const trim = async (L, ok, max, { all, before } = {}) => { const p = all ? { ks: all.filter(ok) } : await pull(L, ok); if (p.ks.length <= max) return 0; const o = p.o || await L.get(p.ks), at = (k) => (Number.isFinite(o[k]?.at) ? o[k].at : 0), old = p.ks.sort((a, b) => at(b) - at(a)).slice(max); before?.(old); await L.remove(old); return old.length; };
+
+  const api = { names, some, trim, t, half, near, again, halves, rest, hold, loose, frac, left, fmtLeft, clock, bv2av, av2bv, parseUrl, videoUrl, parseDur, fmtDur, fmtTotal, dayLabel, cleanTitle, cleanCover, cleanItem, add, move, resumeAt, maxSkip: 5 };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else globalThis.BQ = Object.assign(globalThis.BQ || {}, { core: api });
 })();

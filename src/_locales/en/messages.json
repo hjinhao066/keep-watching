@@ -1,0 +1,8 @@
+{
+  "name": {
+    "message": "Keep Watching"
+  },
+  "say": {
+    "message": "Queue Bilibili and YouTube videos from their thumbnails. When one ends, the next one plays. Drag to reorder."
+  }
+}

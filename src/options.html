@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
+<title></title>
+<link rel="icon" href="icons/48.png"><link rel="stylesheet" href="options.css">
+</head>
+<body>
+<header><img src="icons/48.png" alt="" width="28" height="28"><h1 data-t="接着看#插件名"></h1></header>
+<main>
+<div class="col">
+<section id="ui"><h2 data-t="通用"></h2><label class="row"><span data-t="语言"></span><select id="lang"></select></label></section>
+<section id="look"><h2 data-t="B 站颜色"></h2></section>
+<section id="home"><h2 data-t="B 站首页"></h2></section>
+<section id="heart"><h2 data-t="点赞投币"></h2></section>
+<section id="sb"><h2>YouTube</h2></section>
+<section id="hand" hidden><h2 data-t="触控板手势"></h2></section>
+<section id="unmark" hidden><h2 data-t="画面水印"></h2></section>
+</div>
+<section id="ai"><h2 data-t="AI 先读字幕"></h2>
+<label class="row"><span data-t="用谁"></span><select id="by"></select></label>
+<label class="row api" id="baseRow"><span data-t="地址"></span><input id="base" type="text" inputmode="url" list="bases" placeholder="https://api.deepseek.com" autocomplete="off" spellcheck="false"></label>
+<datalist id="bases"><option value="https://api.deepseek.com">DeepSeek</option><option value="https://openrouter.ai/api/v1">OpenRouter</option><option value="http://localhost:11434/v1">Ollama</option></datalist>
+<label class="row api"><span data-t="密钥"></span><input id="key" type="password" autocomplete="off" spellcheck="false"></label>
+<label class="row api"><span data-t="模型"></span><input id="model" type="text" autocomplete="off" spellcheck="false"></label>
+<label class="row api"><span data-t="每天最多"></span><small id="used"></small><input id="cap" type="number" min="1" max="5000" step="1"></label>
+<p id="tell" class="api"></p>
+<div class="go api"><button id="go" type="button"></button><button id="try" type="button" data-t="试一下"></button><p id="say" role="status"></p></div>
+</section>
+</main>
+<script src="conf.js"></script><script src="en.js"></script><script src="i18n.js"></script><script src="llm.js"></script><script src="options.js"></script>
+</body>
+</html>

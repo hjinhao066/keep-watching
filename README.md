@@ -17,23 +17,29 @@ You spot five things worth watching, but you can only open one, and autoplay mov
 - **Queue from the thumbnail.** Hover and click the button. Shift-click puts it first.
 - **Plays on by itself.** The next video loads in the same page, so fullscreen and playback speed stay as they were, and the comments below switch too.
 - **Drag to reorder.** The panel shows the total time left and when you will finish.
-- **Remembers what you did not finish.** Close the tab or quit Chrome, and it picks up where you stopped.
-- **Skips sponsored segments on Bilibili.** Only when at least two signals agree. You can undo a skip, or switch to a button you press yourself.
+- **Keeps what you did not finish in the queue.** Close the tab or quit Chrome: the video goes back to the top and resumes where you stopped. Skip it with Next and it moves to the end.
+- **Skips sponsored segments.** On Bilibili only when at least two signals agree; on YouTube it uses segments marked by the [SponsorBlock](https://sponsor.ajay.app) community. You can undo a skip or turn it off.
+- **Quieter Bilibili home page.** Off by default: hide live streams, ads and banners, filter by view count, use a true black background.
+- **Optional AI.** Off by default. Connect your own OpenAI, Anthropic, Gemini or OpenAI-compatible account and it writes one line about each queued video.
 - **Shift+N** plays the next one.
 
-The buttons and panel are in Chinese for now. Issues and pull requests are welcome, English labels included.
+The interface is in English or Chinese. It follows your browser language, except on Bilibili pages, where it stays Chinese unless you pick English in the settings. Issues and pull requests are welcome.
 
 ## Install
+
+Get it from the [Chrome Web Store](https://chromewebstore.google.com/detail/keep-watching/nffpcelmgnpnlggcfekmhkhbjoppodkb). Updates arrive by themselves.
+
+The store version can be a few days behind this repository. To run the newest code:
 
 1. Download this repository ([ZIP](https://github.com/hjinhao066/keep-watching/archive/refs/heads/main.zip)) and unzip it somewhere you will keep it.
 2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and choose the `src` folder.
 
-Needs Chrome 120 or later. It is not on the Chrome Web Store.
+Needs Chrome 120 or later.
 
 ## Privacy
 
-No account, no analytics, no server of mine. The queue and history stay in your browser. The extension only talks to Bilibili and YouTube, the sites you are already on. On Bilibili, looking for sponsored segments adds about 4 to 15 small requests per video to Bilibili itself.
+No account, no analytics, no server of mine. The queue and history stay in your browser. The extension talks to Bilibili and YouTube, the sites you are already on, to SponsorBlock on YouTube, and to an AI provider only if you set one up. Details are in [PRIVACY.md](PRIVACY.md). On Bilibili, looking for sponsored segments adds about 4 to 15 small requests per video to Bilibili itself.
 
 ## Development
 

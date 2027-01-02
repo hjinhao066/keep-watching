@@ -1,14 +1,14 @@
 // 封面上的小按钮。规则只有一条：指向视频页、里面有图的链接就是封面，首页/搜索/热门/空间/推荐栏通用
 // site：和站点有关的几样（links 链接长什么样、skip 哪些地方不放按钮、quiet 哪些地方的变动不用管、read 怎么读标题、size 小封面换位置、extra 额外要放按钮的盒子），不传就是 B 站
 (() => {
-  const { core: C } = BQ;
+  const { core: C } = BQ, tr = (...x) => BQ.t(...x);
   const PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h9M4 18h9M18 11.5v8M14 15.5h8"/></svg>';
   const DUR = /^(?:[\d:]+\s*\/\s*)?(?:\d{1,3}:)?\d{1,3}:\d{2}$/;
 
   BQ.cards = ({ signal, onToggle, site = {} }) => {
     const LINKS = site.links || 'a[href*="/video/"]', SKIP = site.skip || '#bilibili-player, .bpx-player-container', urlOf = C.cardUrl || C.parseUrl;
     const btns = new Map();   // 按钮 → 它的链接
-    let order = new Map();
+    let order = new Map(); const known = new WeakMap(), idOf = (a) => { if (!a) return null; const h = a.href, o = known.get(a); if (o && o.h === h) return o.u; const u = urlOf(h); known.set(a, { h, u }); return u; };   // 链接 → 上次认出来的结果，地址换了才重认
 
     // 和封面一样大的最外层、能定位的盒子：按钮放这里才不会被悬停预览盖住
     const boxOf = (a, img) => {
@@ -22,20 +22,20 @@
       return best;
     };
     const paint = (b) => {
-      const u = urlOf(btns.get(b)?.href), n = u ? order.get(u.id) || 0 : 0, k = u ? u.id + n : '';
+      const u = idOf(btns.get(b)), n = u ? order.get(u.id) || 0 : 0, k = u ? u.id + n : '';
       if (b.dataset.k === k) return; b.dataset.k = k;
       b.style.setProperty('display', u ? 'grid' : 'none', 'important');
       b.classList.toggle('bq-on', n > 0);
       if (n) b.textContent = n; else b.innerHTML = PLUS;
-      b.title = n ? `排在第 ${n} 个，点一下移出` : '加到接着看（按住 Shift 排到最前）';
-      b.setAttribute('aria-label', n ? `接着看第 ${n} 个，移出` : '加到接着看'); b.setAttribute('aria-pressed', String(n > 0));
+      b.title = n ? tr('排在第 {n} 个，点一下移出', { n }) : tr('加到接着看（按住 Shift 排到最前）');
+      b.setAttribute('aria-label', n ? tr('接着看第 {n} 个，移出', { n }) : tr('加到接着看')); b.setAttribute('aria-pressed', String(n > 0));
     };
     const make = () => { const b = document.createElement('div'); b.className = 'bq-add'; b.setAttribute('role', 'button'); b.tabIndex = 0; b.draggable = false; return b; };
     const scan = () => {
       for (const [b, a] of btns) if (!b.isConnected || !a.isConnected) { b.remove(); btns.delete(b); }
       const has = new Set(btns.values());
       for (const a of document.querySelectorAll(LINKS)) {
-        if (has.has(a) || !urlOf(a.href)) continue;
+        if (has.has(a) || !idOf(a)) continue;
         const img = a.querySelector('picture, img'); if (!img || a.closest(SKIP)) continue;
         const box = boxOf(a, img); if (!box) continue;
         for (const old of box.querySelectorAll(':scope > .bq-add')) if (!btns.has(old) || btns.get(old) === a) old.remove(); // 别的插件复制卡片时带过来的死按钮
@@ -72,7 +72,7 @@
     window.addEventListener('scroll', later, { passive: true, signal });
     if (site.size) window.addEventListener('resize', later, { passive: true, signal });   // 窗口变宽变窄，封面大小跟着变
     signal.addEventListener('abort', () => { mo.disconnect(); clearTimeout(timer); for (const b of btns.keys()) b.remove(); btns.clear(); });
-    scan();
+    scan(); BQ.i18n.on(() => { for (const b of btns.keys()) { b.dataset.k = ''; paint(b); } }, signal);   // 换语言：提示重写
     return { setQueue(q) { order = new Map(q.map((x, i) => [x.id, i + 1])); for (const b of btns.keys()) paint(b); } };
   };
 })();

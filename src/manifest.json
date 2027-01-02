@@ -1,27 +1,217 @@
 {
   "manifest_version": 3,
-  "name": "接着看",
-  "version": "1.4.0",
-  "description": "B 站、YouTube 视频点一下就排队，放完自动接下一个，顺序随便拖。",
+  "name": "__MSG_name__",
+  "version": "1.7.31",
+  "description": "__MSG_say__",
   "minimum_chrome_version": "120",
-  "permissions": ["storage", "scripting"],
-  "host_permissions": ["https://*.bilibili.com/*", "https://www.youtube.com/*"],
-  "background": { "service_worker": "bg.js" },
-  "action": { "default_title": "接着看" },
-  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "permissions": [
+    "storage",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://*.bilibili.com/*",
+    "https://*.hdslb.com/*",
+    "https://www.youtube.com/*",
+    "https://sponsor.ajay.app/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ],
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "background": {
+    "service_worker": "bg.js"
+  },
+  "action": {
+    "default_title": "__MSG_name__"
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
   "content_scripts": [
     {
-      "matches": ["https://www.bilibili.com/*", "https://search.bilibili.com/*", "https://space.bilibili.com/*", "https://t.bilibili.com/*"],
-      "js": ["page.js"], "world": "MAIN", "run_at": "document_idle"
+      "matches": [
+        "https://www.bilibili.com/*",
+        "https://search.bilibili.com/*",
+        "https://space.bilibili.com/*",
+        "https://t.bilibili.com/*",
+        "https://message.bilibili.com/*"
+      ],
+      "css": [
+        "black.css"
+      ],
+      "js": [
+        "conf.js",
+        "black.js"
+      ],
+      "run_at": "document_start"
     },
     {
-      "matches": ["https://www.bilibili.com/*", "https://search.bilibili.com/*", "https://space.bilibili.com/*", "https://t.bilibili.com/*"],
-      "css": ["cover.css"], "js": ["core.js", "ads.js", "skip.js", "cards.js", "panel.js", "content.js"], "run_at": "document_idle"
+      "matches": [
+        "https://www.bilibili.com/",
+        "https://www.bilibili.com/?*",
+        "https://www.bilibili.com/index.html*"
+      ],
+      "js": [
+        "home-page.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_start"
     },
-    { "matches": ["https://www.youtube.com/*"], "js": ["yt-page.js"], "world": "MAIN", "run_at": "document_idle" },
     {
-      "matches": ["https://www.youtube.com/*"],
-      "css": ["cover.css", "yt-cover.css"], "js": ["core.js", "yt-core.js", "cards.js", "panel.js", "yt-content.js"], "run_at": "document_idle"
+      "matches": [
+        "https://www.bilibili.com/",
+        "https://www.bilibili.com/?*",
+        "https://www.bilibili.com/index.html*",
+        "https://www.bilibili.com/zh-Hans",
+        "https://www.bilibili.com/zh-Hans/",
+        "https://www.bilibili.com/zh-Hans?*",
+        "https://www.bilibili.com/zh-Hans/?*",
+        "https://www.bilibili.com/zh-Hant",
+        "https://www.bilibili.com/zh-Hant/",
+        "https://www.bilibili.com/zh-Hant?*",
+        "https://www.bilibili.com/zh-Hant/?*",
+        "https://www.bilibili.com/en",
+        "https://www.bilibili.com/en/",
+        "https://www.bilibili.com/en?*",
+        "https://www.bilibili.com/en/?*",
+        "https://www.bilibili.com/ja",
+        "https://www.bilibili.com/ja/",
+        "https://www.bilibili.com/ja?*",
+        "https://www.bilibili.com/ja/?*",
+        "https://www.bilibili.com/th",
+        "https://www.bilibili.com/th/",
+        "https://www.bilibili.com/th?*",
+        "https://www.bilibili.com/th/?*",
+        "https://www.bilibili.com/vi",
+        "https://www.bilibili.com/vi/",
+        "https://www.bilibili.com/vi?*",
+        "https://www.bilibili.com/vi/?*",
+        "https://www.bilibili.com/id",
+        "https://www.bilibili.com/id/",
+        "https://www.bilibili.com/id?*",
+        "https://www.bilibili.com/id/?*",
+        "https://www.bilibili.com/ms",
+        "https://www.bilibili.com/ms/",
+        "https://www.bilibili.com/ms?*",
+        "https://www.bilibili.com/ms/?*",
+        "https://www.bilibili.com/ar",
+        "https://www.bilibili.com/ar/",
+        "https://www.bilibili.com/ar?*",
+        "https://www.bilibili.com/ar/?*",
+        "https://www.bilibili.com/pt",
+        "https://www.bilibili.com/pt/",
+        "https://www.bilibili.com/pt?*",
+        "https://www.bilibili.com/pt/?*",
+        "https://www.bilibili.com/es",
+        "https://www.bilibili.com/es/",
+        "https://www.bilibili.com/es?*",
+        "https://www.bilibili.com/es/?*",
+        "https://www.bilibili.com/tr",
+        "https://www.bilibili.com/tr/",
+        "https://www.bilibili.com/tr?*",
+        "https://www.bilibili.com/tr/?*",
+        "https://www.bilibili.com/ru",
+        "https://www.bilibili.com/ru/",
+        "https://www.bilibili.com/ru?*",
+        "https://www.bilibili.com/ru/?*"
+      ],
+      "css": [
+        "home.css"
+      ],
+      "js": [
+        "conf.js",
+        "home.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://www.bilibili.com/*",
+        "https://search.bilibili.com/*",
+        "https://space.bilibili.com/*",
+        "https://t.bilibili.com/*"
+      ],
+      "js": [
+        "page.js",
+        "heart-page.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.bilibili.com/*",
+        "https://search.bilibili.com/*",
+        "https://space.bilibili.com/*",
+        "https://t.bilibili.com/*"
+      ],
+      "css": [
+        "cover.css"
+      ],
+      "js": [
+        "core.js",
+        "log.js",
+        "conf.js",
+        "i18n.js",
+        "en.js",
+        "ads.js",
+        "ai.js",
+        "learn.js",
+        "skip.js",
+        "pop.js",
+        "cards.js",
+        "timer.js",
+        "heart.js",
+        "panel.js",
+        "hot.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.youtube.com/*"
+      ],
+      "js": [
+        "yt-page.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.youtube.com/*"
+      ],
+      "css": [
+        "cover.css",
+        "yt-cover.css"
+      ],
+      "js": [
+        "core.js",
+        "log.js",
+        "conf.js",
+        "i18n.js",
+        "en.js",
+        "yt-core.js",
+        "yt-ai.js",
+        "sb.js",
+        "ai.js",
+        "skip.js",
+        "pop.js",
+        "cards.js",
+        "timer.js",
+        "panel.js",
+        "yt-content.js"
+      ],
+      "run_at": "document_idle"
     }
-  ]
+  ],
+  "default_locale": "en"
 }

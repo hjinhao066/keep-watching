@@ -17,21 +17,27 @@
 - **在封面上排队**：鼠标移上去，点一下小按钮就进列表。按住 Shift 点，排到最前面。
 - **放完自动接**：在同一个页面里换，全屏和倍速都不变，下面的评论区也跟着换。
 - **随便拖**：面板上写着还剩多久、几点看完。
-- **记得没看完的**：关了标签页、退了 Chrome，下次还能从停下的地方接着看。
-- **B 站跳软广**：至少两种线索对得上才跳，跳了能撤销，也能改成只给按钮、你自己点。
+- **没看完的继续排着**：关了标签页、退了 Chrome，它回到最前面，下次接着上次的地方放。按「下一个」跳过去的排到最后。
+- **跳广告**：B 站至少两种线索对得上才跳，YouTube 用 [SponsorBlock](https://sponsor.ajay.app) 网友标好的。跳了能撤销，也能关掉。
+- **B 站首页清静点**：默认不开。藏掉直播、广告、横幅，按播放量筛，整站纯黑。
+- **可以接 AI**：默认不开。接上你自己的 OpenAI、Anthropic、Gemini 或兼容的地址，给排着的视频各写一句话。
 - **Shift+N** 直接放下一个。
 
 ## 怎么装
+
+在 [Chrome 应用商店](https://chromewebstore.google.com/detail/keep-watching/nffpcelmgnpnlggcfekmhkhbjoppodkb)装，以后自动更新。
+
+商店那版可能比这里晚几天。想用最新的：
 
 1. [下载 ZIP](https://github.com/hjinhao066/keep-watching/archive/refs/heads/main.zip)，解压到一个不会删的地方。
 2. Chrome 打开 `chrome://extensions`，开右上角的「开发者模式」。
 3. 点「加载未打包的扩展程序」，选里面的 `src` 文件夹。
 
-要 Chrome 120 以上。还没上 Chrome 商店。
+要 Chrome 120 以上。
 
 ## 隐私
 
-不用注册，没有统计，也没有我的服务器。列表和历史只存在你自己的浏览器里，插件只和你正在看的 B 站、YouTube 说话。在 B 站找软广，每个视频会多向 B 站发 4 到 15 个小请求。
+不用注册，没有统计，也没有我的服务器。列表和历史只存在你自己的浏览器里，插件只访问你正在看的 B 站、YouTube，在 YouTube 上查 SponsorBlock；AI 你自己接上了才会用。细节在 [PRIVACY.md](PRIVACY.md)。在 B 站找软广，每个视频会多向 B 站发 4 到 15 个小请求。
 
 ## 改代码
 

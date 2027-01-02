@@ -29,6 +29,6 @@
   // 封面上没读到标题的，问一下 YouTube 公开的 oembed（不带登录信息）；问不到就算了，不影响播放
   const lookup = (id) => fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(videoUrl(id))}`, { credentials: 'omit', signal: AbortSignal.timeout(8000) }).then((r) => (r.ok ? r.json() : null)).then((j) => (j?.title ? { t: j.title, u: j.author_name } : null)).catch(() => null);
 
-  const api = { ...B, site: 'yt', parseUrl, cardUrl, videoUrl, cleanTitle, cleanCover, cleanItem, verdict, tabTitle, lookup, thumb: (c) => c, maxSkip: 5 };   // 连着 5 个都放不了多半不是视频的问题，停下来，别把整个列表跳光
+  const api = { ...B, site: 'yt', parseUrl, cardUrl, videoUrl, cleanTitle, cleanCover, cleanItem, verdict, tabTitle, lookup, thumb: (c) => c };   // maxSkip 在 core.js：连着 5 个都放不了多半不是视频的问题，停下来，别把整个列表跳光
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else { BQ.yt = api; if (typeof document !== 'undefined') BQ.core = api; }   // 页面脚本里顶替 core；后台两套都要
 })();

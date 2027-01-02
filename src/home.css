@@ -1,0 +1,56 @@
+/* B 站首页净化。开关写在 <html data-bq-home="on live ad banner zone dark"> 上，由 home.js 管；没有这个属性就等于没装。_overseas 是海外版首页（/zh-Hans），轮播在那边叫 home-resource-slot */
+html[data-bq-home~="on"] :is(.recommended-container_floor-aside,.recommended-container_overseas) :is(.recommended-swipe,.home-resource-slot),
+html[data-bq-home~="on"] .adblock-tips{display:none!important}
+/* 轮播一走，B 站按「第几个」写死的上边距和「第 9 张以后不显示」都不对了，统一摆平 */
+html[data-bq-home~="on"] :is(.recommended-container_floor-aside,.recommended-container_overseas) .container>*{margin-top:0!important}
+html[data-bq-home~="on"] :is(.recommended-container_floor-aside,.recommended-container_overseas) .container>.feed-card{display:block!important}
+
+html[data-bq-home~="live"] :is(.recommended-container_floor-aside,.recommended-container_overseas) .container>.floor-single-card,
+html[data-bq-home~="live"] :is(.recommended-container_floor-aside,.recommended-container_overseas) .container>:is(.feed-card,.bili-feed-card):has(a:is([href*="//live.bilibili.com"],[href*="/bangumi/"],[href*="/cheese/"],[href*="//manga.bilibili.com"])):not(:has(a:is([href*="/video/BV"],[href*="/video/av"]))),
+html[data-bq-home~="ad"] :is(.recommended-container_floor-aside,.recommended-container_overseas) .container>:is(.feed-card,.bili-feed-card):has(a[href*="//cm.bilibili.com"]),
+html[data-bq-home~="ad"] :is(.recommended-container_floor-aside,.recommended-container_overseas) .container>[data-bq-shell],
+html[data-bq-home~="ad"] :is(.recommended-container_floor-aside,.recommended-container_overseas) .container>:is(.feed-card,.bili-feed-card):not(:has(a:is([href*="/video/BV"],[href*="/video/av"],[href*="//live.bilibili.com"],[href*="/bangumi/"],[href*="/cheese/"],[href*="//manga.bilibili.com"]),.bili-video-card__skeleton:not(.hide))),
+html[data-bq-home~="ad"] :is(.adcard,.pop-ad,.palette-button-adcard,.fixed-card:has(.btn-ad)),
+html[data-bq-home~="ad"] :is(.fixed-card,.palette-button-outer) :has(>.detail-button){display:none!important}   /* 最后两条：右下角飘着的广告；.fixed-card 是登录后收起来的那个小图标，连同它下面的横线 */
+
+html[data-bq-home~="zone"] .bili-header--large .bili-header__channel,
+html[data-bq-home~="banner"] .bili-header--large .bili-header__banner{display:none!important}
+html[data-bq-home~="zone"] .bili-feed4-layout{margin-top:24px!important}
+/* 横幅没了，顶栏换成它自己滚动后的那种实底 */
+html[data-bq-home~="banner"] .bili-header--large{box-sizing:border-box!important;padding-top:64px!important}
+html[data-bq-home~="banner"]:not([data-darkreader-scheme="dark"]) .bili-header--large .bili-header__bar{background:var(--bg1_float,#fff)!important;box-shadow:inset 0 -1px 0 var(--line_regular,#e3e5e7)!important}
+html[data-bq-home~="banner"]:not([data-darkreader-scheme="dark"]) .bili-header--large .bili-header__bar :is(.left-entry,.right-entry){color:var(--text1,#18191c)!important}
+html[data-bq-home~="banner"] .bili-header--large .bili-header__bar .left-entry .home-page-entry .trigger-icon{color:var(--brand_blue,#00aeec)!important}
+html[data-bq-home~="banner"]:not([data-darkreader-scheme="dark"]) .bili-header--large .bili-header__bar #nav-searchform:not(:hover,.is-focus){background:var(--bg3,#f1f2f3)!important}
+html[data-bq-home~="banner"][data-bq-home~="zone"] .feed-roll-btn.xs_sm{top:88px!important}
+
+/* 左上角按播放量筛。位置一开始就留好，按钮后到也不顶一下页面；data-bq-nohot：够不着 B 站数据，收回去 */
+html[data-bq-home~="hot"]:not([data-bq-nohot]) .recommended-container_floor-aside{padding-top:44px}
+html[data-bq-home~="hot"]:not([data-bq-nohot]) .feed-roll-btn:not(.xs_sm){top:44px!important}
+html[data-bq-home~="hot"][data-bq-home~="banner"][data-bq-home~="zone"]:not([data-bq-nohot]) .feed-roll-btn.xs_sm{top:120px!important}
+html[data-bq-home~="hot"][data-bq-home~="zone"]:not([data-bq-nohot]) .bili-feed4-layout{margin-top:12px!important}
+html[data-bq-hot] .recommended-container_floor-aside .container>:not(.feed-card,.load-more-anchor){display:none!important}   /* 正看高播放：下面的推荐流藏起来 */
+html[data-bq-hot][data-bq-hot] .recommended-container_floor-aside .container>.load-more-anchor{display:block!important;position:fixed!important;top:500vh!important;left:0;width:1px;height:1px;overflow:hidden;visibility:hidden}   /* 加载点挪到屏幕下面老远，它就不会接着往下拉。不能直接藏：正加载到一半时，藏了量出来是 0，反而拉个没完 */
+html[data-bq-hot="none"][data-bq-hot] .recommended-container_floor-aside .container>.feed-card{display:none!important}   /* 一个都没有：别露 B 站的灰色占位，看着像一直在加载 */
+.bq-hot{position:absolute;top:0;left:0;right:0;z-index:1;display:flex;align-items:center;gap:4px;height:32px;margin-left:-10px;font-size:14px;line-height:32px;white-space:nowrap;color:var(--text2,#61666d)}
+.bq-hot button{height:32px;margin:0;padding:0 10px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;cursor:pointer}
+.bq-hot button[aria-pressed="true"]{color:var(--text1,#18191c);font-weight:600}
+.bq-hot>button[aria-pressed="true"]{background:var(--graph_bg_thick,#e3e5e7)}
+.bq-hot i{margin-left:5px;font-size:12px;font-style:normal;font-weight:400;color:var(--text2,#61666d)}.bq-hot i:empty{display:none}
+.bq-hot>span{display:flex;align-items:center}.bq-hot>span[hidden]{display:none}.bq-hot-days{margin-left:12px}.bq-hot-days button{padding:0 8px}
+.bq-hot-note{margin-left:8px;font-size:13px}
+.bq-hot button:focus-visible{outline:2px solid var(--brand_blue,#00aeec);outline-offset:-2px}
+@media (hover:hover){.bq-hot button:hover{color:var(--text1,#18191c)}}
+
+/* 撤回、再往后：样子跟着「换一换」 */
+.bq-roll{box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:40px;height:40px;margin:6px 0 0;padding:0;border:1px solid var(--line_regular,#e3e5e7);border-radius:8px;background:var(--bg1_float,#fff);color:var(--text1,#18191c);cursor:pointer}
+.bq-roll svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.bq-roll:disabled{color:var(--text4,#c9ccd0);cursor:default}
+.bq-roll:focus-visible{outline:2px solid var(--brand_blue,#00aeec);outline-offset:2px}
+@media (hover:hover){.bq-roll:not(:disabled):hover{background:var(--graph_bg_thick,#e3e5e7)}}
+/* Dark Reader 改不到插件自己的样式：它开着深色时，顶栏那几条不套（上面的 :not），这两个按钮跟着旁边的字色走 */
+html[data-darkreader-scheme="dark"] .bq-roll{background:transparent;color:inherit;border-color:color-mix(in srgb,currentColor 28%,transparent)}
+html[data-darkreader-scheme="dark"] .bq-roll:disabled{opacity:.4}
+html[data-darkreader-scheme="dark"] :is(.bq-hot,.bq-hot button,.bq-hot i){color:inherit}html[data-darkreader-scheme="dark"] .bq-hot>button[aria-pressed="true"]{background:color-mix(in srgb,currentColor 18%,transparent)}
+@media (hover:hover){html[data-darkreader-scheme="dark"] .bq-roll:not(:disabled):hover{background:color-mix(in srgb,currentColor 14%,transparent)}}
+html[data-bq-roll] .feed-roll-btn :is(.feed-roll-back-btn,.feed-roll-next-btn){display:none!important}   /* BiliPlus 也加了一份，用我们的 */
